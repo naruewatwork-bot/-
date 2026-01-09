@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบเช็คชื่อนักเรียน | Student Attendance</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+    <style>
+        /* Class Group Header Style */
+        .class-group-header {
+            background-color: #4a5568 !important;
+            /* Dark Gray/Blue */
+            color: white !important;
+            font-size: 1.1rem;
+            font-weight: bold;
+            text-align: left;
+            padding: 12px 15px !important;
+            border-bottom: 2px solid #2d3748;
+        }
+
+        /* Filter Buttons Style */
+        .filter-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+            padding: 5px;
+        }
+
+        .filter-btn {
+            padding: 8px 16px;
+            border: 1px solid #cbd5e0;
+            border-radius: 20px;
+            background: white;
+            cursor: pointer;
+            font-size: 0.9rem;
+            color: #4a5568;
+            transition: all 0.2s;
+        }
+
+        .filter-btn:hover {
+            background: #edf2f7;
+            transform: translateY(-1px);
+        }
+
+        .filter-btn.active {
+            background: #3182ce;
+            /* Blue */
+            color: white;
+            border-color: #3182ce;
+            box-shadow: 0 2px 4px rgba(49, 130, 206, 0.3);
+        }
+
+        /* Utility Classes */
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="loading-overlay" class="loading-overlay hidden">
+        <div class="spinner"></div>
+        <p>กำลังโหลดข้อมูล...</p>
+    </div>
+    <div class="background-glob"></div>
+
+    <!-- Login Section -->
+    <section id="login-section" class="fade-in">
+        <div class="login-container">
+            <h1>ระบบเช็คชื่อนักเรียน</h1>
+            <form id="login-form">
+                <div class="input-group">
+                    <label>ชื่อผู้ใช้ / รหัสนักเรียน</label>
+                    <input type="text" id="username" placeholder="กรอกชื่อผู้ใช้..." required>
+                </div>
+                <div class="input-group">
+                    <label>รหัสผ่าน</label>
+                    <input type="password" id="password" placeholder="กรอกรหัสผ่าน..." required>
+                </div>
+                <button type="submit">
+                    <span class="material-symbols-outlined">login</span> เข้าสู่ระบบ
+                </button>
+                <div style="margin-top: 20px; text-align: center;">
+                    <button type="button" id="go-to-register-btn" class="btn-secondary"
+                        style="font-size: 0.9rem; padding: 10px 20px;">
+                        <span class="material-symbols-outlined">person_add</span> ลงทะเบียนสำหรับนักเรียน
+                    </button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <!-- Register Section -->
+    <section id="register-section" class="hidden fade-in">
+        <header class="dashboard-header" style="justify-content: center; margin-bottom: 2rem;">
+            <h1><span class="material-symbols-outlined" style="font-size: 2rem;">how_to_reg</span> ลงทะเบียนนักเรียนใหม่
+            </h1>
+        </header>
+
+        <section class="card" style="max-width: 700px; margin: 0 auto;">
+            <form id="register-form">
+                <div class="form-grid">
+                    <div class="input-group">
+                        <label>รหัสประจำตัว</label>
+                        <input type="text" id="reg-id" placeholder="Ex. 66001" required>
+                    </div>
+                    <div class="input-group">
+                        <label>เลขที่</label>
+                        <input type="number" id="reg-no" placeholder="Ex. 1" required>
+                    </div>
+                    <div class="input-group">
+                        <label>ระดับชั้น</label>
+                        <input type="text" id="reg-class" placeholder="Ex. ม.1/1" required>
+                    </div>
+                    <div class="input-group">
+                        <label>คำนำหน้า</label>
+                        <select id="reg-prefix">
+                            <option value="ด.ช.">ด.ช.</option>
+                            <option value="ด.ญ.">ด.ญ.</option>
+                            <option value="นาย">นาย</option>
+                            <option value="นางสาว">นางสาว</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>ชื่อจริง</label>
+                        <input type="text" id="reg-firstname" placeholder="ชื่อจริง" required>
+                    </div>
+                    <div class="input-group">
+                        <label>นามสกุล</label>
+                        <input type="text" id="reg-lastname" placeholder="นามสกุล" required>
+                    </div>
+                    <div class="input-group">
+                        <label>วันเดือนปีเกิด</label>
+                        <input type="date" id="reg-dob" required>
+                    </div>
+                    <div class="input-group">
+                        <label>เบอร์โทรศัพท์</label>
+                        <input type="tel" id="reg-phone" placeholder="08xxxxxxxx" required>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>ตั้งรหัสผ่าน</label>
+                    <input type="password" id="reg-password" placeholder="ตั้งรหัสผ่านสำหรับเข้าสู่ระบบ" required>
+                </div>
+
+                <div class="action-bar start"
+                    style="margin-top: 2rem; display: flex; gap: 10px; justify-content: flex-end;">
+                    <button type="button" id="back-to-login-btn" class="btn-secondary">
+                        <span class="material-symbols-outlined">arrow_back</span> ยกเลิก
+                    </button>
+                    <button type="submit" class="btn-success">
+                        <span class="material-symbols-outlined">check_circle</span> ยืนยันการลงทะเบียน
+                    </button>
+                </div>
+            </form>
+        </section>
+    </section>
+
+    <!-- Student Dashboard Section -->
+    <section id="student-dashboard-section" class="hidden fade-in">
+        <header class="dashboard-header">
+            <h1>ระบบเช็คชื่อนักเรียน</h1>
+            <div class="header-actions">
+                <span id="student-name-display">Student Name</span>
+                <button id="student-logout-btn" class="btn-secondary">ออกจากระบบ</button>
+            </div>
+        </header>
+
+        <div class="card">
+            <h2>ข้อมูลส่วนตัว</h2>
+            <div class="student-info-grid">
+                <p><strong>รหัสประจำตัว:</strong> <span id="info-id">-</span></p>
+                <p><strong>ชื่อ-นามสกุล:</strong> <span id="info-name">-</span></p>
+                <p><strong>ระดับชั้น:</strong> <span id="info-class">-</span></p>
+                <p><strong>เลขที่:</strong> <span id="info-no">-</span></p>
+                <p><strong>วันเกิด:</strong> <span id="info-dob">-</span></p>
+                <p><strong>เบอร์โทร:</strong> <span id="info-phone">-</span></p>
+            </div>
+        </div>
+
+        <div class="card" style="margin-top: 20px; text-align: center;">
+            <h2>เช็คชื่อเข้าเรียน</h2>
+            <div class="card checkin-card">
+                <h2>เช็คชื่อเข้าเรียน (Self Check-in)</h2>
+                <p style="text-align: center; margin-bottom: 15px;">วันที่: <span id="today-date-display"></span></p>
+                <div style="margin-bottom: 15px;">
+                    <label style="color:white; margin-bottom: 8px;">เลือกรายวิชา</label>
+                    <select id="checkin-subject" style="width: 100%;">
+                        <option value="">-- เลือกวิชาที่จะเช็คชื่อ --</option>
+                        <!-- Dynamically populated -->
+                    </select>
+                </div>
+                <button id="self-checkin-btn" class="btn-primary animate-pulse">กดเพื่อเช็คชื่อเข้าเรียน</button>
+                <div id="checkin-status-text" class="status-summary hidden"></div>
+            </div>
+        </div>
+
+        <div class="card" style="margin-top: 20px;">
+            <h2>ประวัติการเช็คชื่อ</h2>
+            <div class="table-responsive">
+                <table class="attendance-table">
+                    <thead>
+                        <tr>
+                            <th>วันที่</th>
+                            <th>สถานะ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="student-history-body">
+                        <!-- History rows -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Admin Dashboard Section -->
+    <section id="dashboard-section" class="hidden fade-in">
+        <header class="dashboard-header">
+            <h1>ระบบจัดการรายชื่อนักเรียน</h1>
+            <div class="header-actions">
+                <span id="current-user-display">Admin</span>
+                <button id="logout-btn" class="btn-secondary">ออกจากระบบ</button>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="manage-tab">จัดการรายชื่อ</button>
+            <button class="tab-btn" data-tab="subjects-tab">จัดการรายวิชา</button>
+            <button class="tab-btn" data-tab="attendance-tab">เช็คชื่อนักเรียน</button>
+            <button class="tab-btn" data-tab="approve-tab">อนุมัติผู้ใช้งาน</button>
+        </div>
+
+        <!-- Tab 1: Manage Students -->
+        <div id="manage-tab" class="tab-content active fade-in">
+            <div class="content-grid">
+                <!-- Add Student Form -->
+                <div class="card">
+                    <h2>เพิ่มข้อมูลนักเรียน</h2>
+                    <form id="add-student-form">
+                        <div class="form-grid">
+                            <div class="input-group">
+                                <label>รหัสประจำตัว</label>
+                                <input type="text" id="student-id" placeholder="Ex. 66001" required>
+                            </div>
+                            <div class="input-group">
+                                <label>เลขที่</label>
+                                <input type="number" id="student-no" placeholder="Ex. 1" required>
+                            </div>
+                            <div class="input-group">
+                                <label>ระดับชั้น</label>
+                                <input type="text" id="student-class" placeholder="Ex. ม.1/1" required>
+                            </div>
+                            <div class="input-group">
+                                <label>คำนำหน้า</label>
+                                <select id="student-prefix">
+                                    <option value="ด.ช.">ด.ช.</option>
+                                    <option value="ด.ญ.">ด.ญ.</option>
+                                    <option value="นาย">นาย</option>
+                                    <option value="นางสาว">นางสาว</option>
+                                </select>
+                            </div>
+                            <div class="input-group">
+                                <label>ชื่อ</label>
+                                <input type="text" id="student-firstname" placeholder="ชื่อจริง" required>
+                            </div>
+                            <div class="input-group">
+                                <label>นามสกุล</label>
+                                <input type="text" id="student-lastname" placeholder="นามสกุล" required>
+                            </div>
+                            <div class="input-group">
+                                <label>รหัสผ่าน (สำหรับนักเรียน)</label>
+                                <input type="text" id="student-password" placeholder="ตั้งรหัสผ่าน (ปกติ: 1234)"
+                                    required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-success">บันทึกข้อมูล</button>
+                    </form>
+                </div>
+
+                <!-- Student List -->
+                <div class="card">
+                    <div class="list-header">
+                        <h2>รายชื่อนักเรียนทั้งหมด</h2>
+                        <span class="badge" id="student-count">0 คน</span>
+                    </div>
+
+                    <!-- Filter Buttons for Manage Tab -->
+                    <div id="manage-class-filters" class="filter-buttons">
+                        <!-- Buttons will be injected here -->
+                    </div>
+
+                    <div class="table-responsive">
+                        <table id="student-table">
+                            <thead>
+                                <tr>
+                                    <th>ระดับชั้น</th>
+                                    <th>เลขที่</th>
+                                    <th>รหัสประจำตัว</th>
+                                    <th>ชื่อ - นามสกุล</th>
+                                    <th>การจัดการ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="student-list-body">
+                                <!-- Student rows will be added here -->
+                            </tbody>
+                        </table>
+                        <p id="empty-state" class="empty-text hidden">ยังไม่มีรายชื่อนักเรียน กรุณาเพิ่มนักเรียนก่อน</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 1.5: Manage Subjects (NEW) -->
+        <div id="subjects-tab" class="tab-content fade-in hidden">
+            <div class="content-grid">
+                <div class="card">
+                    <h2>เพิ่มรายวิชา</h2>
+                    <form id="add-subject-form">
+                        <div class="form-grid">
+                            <div class="input-group">
+                                <label>รหัสวิชา</label>
+                                <input type="text" id="subject-code" placeholder="Ex. ว21101" required>
+                            </div>
+                            <div class="input-group">
+                                <label>ชื่อวิชา</label>
+                                <input type="text" id="subject-name" placeholder="Ex. วิทยาศาสตร์พื้นฐาน" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-success">บันทึกรายวิชา</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h2>รายวิชาทั้งหมด</h2>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>รหัสวิชา</th>
+                                    <th>ชื่อวิชา</th>
+                                    <th>การจัดการ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="subject-list-body">
+                                <!-- Subjects will be rendered here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 2: Attendance Check -->
+        <div id="attendance-tab" class="tab-content hidden fade-in">
+            <div class="card">
+                <div class="list-header" style="flex-direction: column; align-items: flex-start; gap: 15px;">
+                    <h2>เช็คชื่อเข้าชั้นเรียน</h2>
+                    <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                        <input type="date" id="attendance-date" class="date-input">
+                        <select id="attendance-subject" style="min-width: 200px;">
+                            <option value="">-- เลือกวิชา --</option>
+                            <!-- Dynamically populated -->
+                        </select>
+                    </div>
+                </div>
+                <div class="attendance-summary">
+                    <span class="status-summary present">มา: <b id="count-present">0</b></span>
+                    <span class="status-summary absent">ขาด: <b id="count-absent">0</b></span>
+                    <span class="status-summary late">สาย: <b id="count-late">0</b></span>
+                </div>
+
+                <!-- Filter Buttons for Attendance Tab -->
+                <div id="attendance-class-filters" class="filter-buttons">
+                    <!-- Buttons will be injected here -->
+                </div>
+
+                <div class="table-responsive">
+                    <table id="attendance-table">
+                        <thead>
+                            <tr>
+                                <th>เลขที่</th>
+                                <th>รหัสประจำตัว</th>
+                                <th>ชื่อ - นามสกุล</th>
+                                <th>สถานะการมาเรียน</th>
+                            </tr>
+                        </thead>
+                        <tbody id="attendance-list-body">
+                            <!-- List rows -->
+                        </tbody>
+                    </table>
+                    <p id="attendance-empty-state" class="empty-text hidden">ไม่พบรายชื่อนักเรียน
+                        (กรุณาระบุระดับชั้นก่อน)</p>
+                </div>
+
+                <div class="action-bar">
+                    <button id="save-attendance-btn" class="btn-primary">บันทึกการเช็คชื่อ</button>
+                    <button id="print-report-btn" class="btn-primary"
+                        style="background: var(--accent-gradient); border: none;">
+                        <span class="material-symbols-outlined">print</span> พิมพ์ / PDF
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 3: Approve Users -->
+        <div id="approve-tab" class="tab-content hidden fade-in">
+            <div class="card">
+                <h2>อนุมัติผู้ใช้งานใหม่</h2>
+                <div class="table-responsive">
+                    <table id="approve-table">
+                        <thead>
+                            <tr>
+                                <th>วันที่สมัคร</th>
+                                <th>รหัสประจำตัว</th>
+                                <th>ชื่อ - นามสกุล</th>
+                                <th>ระดับชั้น</th>
+                                <th>การดำเนินการ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="approve-list-body">
+                            <!-- Pending rows -->
+                        </tbody>
+                    </table>
+                    <p id="approve-empty-state" class="empty-text hidden">ไม่มีรายการรออนุมัติ</p>
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+    </section>
+
+    <!-- Modal: Edit Student -->
+    <div id="edit-student-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>แก้ไขข้อมูลนักเรียน</h2>
+                <button class="close-modal-btn" onclick="closeEditModal()">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            <form id="edit-student-form">
+                <input type="hidden" id="edit-student-id-original">
+                <div class="form-grid" style="grid-template-columns: 1fr;">
+                    <div class="input-group">
+                        <label>รหัสประจำตัว</label>
+                        <input type="text" id="edit-student-id" disabled style="opacity: 0.7; cursor: not-allowed;">
+                    </div>
+                    <div class="input-group">
+                        <label>ระดับชั้น</label>
+                        <input type="text" id="edit-student-class" required>
+                    </div>
+                    <div class="input-group">
+                        <label>เลขที่</label>
+                        <input type="number" id="edit-student-no" required>
+                    </div>
+                    <div class="input-group">
+                        <label>คำนำหน้า</label>
+                        <select id="edit-student-prefix">
+                            <option value="ด.ช.">ด.ช.</option>
+                            <option value="ด.ญ.">ด.ญ.</option>
+                            <option value="นาย">นาย</option>
+                            <option value="นางสาว">นางสาว</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>ชื่อจริง</label>
+                        <input type="text" id="edit-student-firstname" required>
+                    </div>
+                    <div class="input-group">
+                        <label>นามสกุล</label>
+                        <input type="text" id="edit-student-lastname" required>
+                    </div>
+                </div>
+                <div class="action-bar">
+                    <button type="submit" class="btn-success">บันทึกการแก้ไข</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Force Change Password (For Student) -->
+    <div id="force-change-password-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <header class="modal-header" style="justify-content: center; flex-direction: column; text-align: center;">
+                <span class="material-symbols-outlined"
+                    style="font-size: 3rem; color: var(--warning); margin-bottom: 10px;">lock_reset</span>
+                <h2>เปลี่ยนรหัสผ่านใหม่</h2>
+                <p style="color: var(--text-secondary); margin-top: 10px;">รหัสผ่านของคุณถูกรีเซ็ต
+                    กรุณาตั้งรหัสผ่านใหม่ก่อนเข้าใช้งาน</p>
+            </header>
+            <form id="force-change-password-form">
+                <div class="input-group">
+                    <label>รหัสผ่านใหม่</label>
+                    <input type="password" id="new-password" placeholder="ตั้งรหัสผ่านใหม่..." required>
+                </div>
+                <div class="input-group">
+                    <label>ยืนยันรหัสผ่านใหม่</label>
+                    <input type="password" id="confirm-new-password" placeholder="ยืนยันรหัสผ่านใหม่..." required>
+                </div>
+                <button type="submit" class="btn-primary">เปลี่ยนรหัสผ่านและเข้าสู่ระบบ</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast hidden">บันทึกข้อมูลเรียบร้อย</div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
